@@ -1,0 +1,105 @@
+{
+	"folders": [
+		{
+			"path": ".",
+			"name": "Workspace Root"
+		},
+		{
+			"path": "frontend",
+			"name": "React Frontend"
+		},
+		{
+			"path": "backend",
+			"name": "Python Backend"
+		}
+	],
+	"settings": {
+		/* --- Global Editor Settings --- */
+		"editor.formatOnSave": true,
+		"editor.codeActionsOnSave": {
+			"source.fixAll": "explicit",
+			"source.organizeImports": "explicit"
+		},
+		"files.exclude": {
+			"**/.git": true,
+			"**/.DS_Store": true,
+			"**/__pycache__": true,
+			"**/*.pyc": true,
+			"**/node_modules": true, // Hides node_modules from file explorer (optional)
+			"**/.pytest_cache": true
+		},
+
+		/* --- React / TypeScript Settings (Frontend) --- */
+		"[typescriptreact]": {
+			"editor.defaultFormatter": "esbenp.prettier-vscode"
+		},
+		"[typescript]": {
+			"editor.defaultFormatter": "esbenp.prettier-vscode"
+		},
+		"[json]": {
+			"editor.defaultFormatter": "esbenp.prettier-vscode"
+		},
+		"prettier.requireConfig": false, // Uses default prettier if .prettierrc is missing
+		"typescript.tsdk": "frontend/node_modules/typescript/lib", // Use the workspace TS version
+
+		/* --- Python / FastAPI Settings (Backend) --- */
+		"[python]": {
+			"editor.defaultFormatter": "ms-python.black-formatter", // Recommended modern extension
+			"editor.tabSize": 4
+		},
+		// Point to the virtual environment (adjust 'venv' if yours is named differently)
+		"python.defaultInterpreterPath": "${workspaceFolder:Python Backend}/venv/bin/python",
+		
+		// Testing
+		"python.testing.pytestEnabled": true,
+		"python.testing.pytestArgs": [
+			"backend"
+		],
+		
+		// Analysis & Linting
+		"python.analysis.typeCheckingMode": "basic",
+		"python.analysis.autoImportCompletions": true
+	},
+	"launch": {
+		"version": "0.2.0",
+		"configurations": [
+			{
+				"name": "Backend: FastAPI",
+				"type": "debugpy",
+				"request": "launch",
+				"module": "uvicorn",
+				"args": [
+					"main:app", // Assumes your entry point is main.py and app instance is 'app'
+					"--reload",
+					"--port",
+					"8000"
+				],
+				"jinja": true,
+				"justMyCode": true,
+				"cwd": "${workspaceFolder:Python Backend}"
+			},
+			{
+				"name": "Frontend: Chrome Debug",
+				"type": "chrome",
+				"request": "launch",
+				"url": "http://localhost:3000",
+				"webRoot": "${workspaceFolder:React Frontend}/src"
+			}
+		],
+		"compounds": [
+			{
+				"name": "Full Stack: All",
+				"configurations": ["Backend: FastAPI", "Frontend: Chrome Debug"]
+			}
+		]
+	},
+	"extensions": {
+		"recommendations": [
+			"ms-python.python",
+			"ms-python.black-formatter", // Microsoft's official Black extension
+			"dbaeumer.vscode-eslint",
+			"esbenp.prettier-vscode",
+			"dsznajder.es7-react-js-snippets"
+		]
+	}
+}
