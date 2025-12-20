@@ -100,7 +100,7 @@ export default function App() {
             <Bot className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">PersonaGPT</h1>
+            <h1 className="text-xl font-bold">MayGPT</h1>
             <p className="text-xs text-base-content/60">Session: {sessionId}</p>
           </div>
         </div>
