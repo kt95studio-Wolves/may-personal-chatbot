@@ -1,18 +1,4 @@
 {
-	"folders": [
-		{
-			"path": ".",
-			"name": "Workspace Root"
-		},
-		{
-			"path": "frontend",
-			"name": "React Frontend"
-		},
-		{
-			"path": "backend",
-			"name": "Python Backend"
-		}
-	],
 	"settings": {
 		/* --- Global Editor Settings --- */
 		"editor.formatOnSave": true,
@@ -101,5 +87,10 @@
 			"esbenp.prettier-vscode",
 			"dsznajder.es7-react-js-snippets"
 		]
-	}
+	},
+	"folders": [
+		{
+			"path": "."
+		}
+	]
 }

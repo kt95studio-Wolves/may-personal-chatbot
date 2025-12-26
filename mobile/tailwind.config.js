@@ -4,7 +4,10 @@ export default {
   theme: {
     extend: {},
   },
-  plugins: [require("daisyui")],
+  plugins: [require(
+    "daisyui",
+    "tailwindcss-safe-area"
+  )],
   daisyui: {
     themes: ["night", "dark", "cupcake"], // 'night' is a great high-contrast dark theme
   },
