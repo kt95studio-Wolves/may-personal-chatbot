@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* Smooth scroll for the chat area */
+.chat-container {
+  scroll-behavior: smooth;
+}
