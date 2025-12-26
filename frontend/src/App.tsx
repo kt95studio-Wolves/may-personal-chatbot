@@ -96,11 +96,11 @@ export default function App() {
       {/* Header */}
       <div className="navbar bg-base-100 shadow-lg z-10">
         <div className="flex-1 gap-2">
-          <div className="p-2 bg-primary/10 rounded-full">
+          <div className="p-2 bg-primary/10 rounded-full justify-center items-center flex gap-2">
             <Bot className="w-6 h-6 text-primary" />
+            <h1 className="text-primary text-xl font-bold">MayGPT</h1>
           </div>
-          <div>
-            <h1 className="text-xl font-bold">MayGPT</h1>
+          <div className="ml-4 justify-center items-center flex flex-col">
             <p className="text-xs text-base-content/60">Session: {sessionId}</p>
           </div>
         </div>
@@ -197,9 +197,12 @@ export default function App() {
               )}
             </button>
           </form>
-          <div className="text-center mt-2">
+          <div className="text-center mt-2 bg-primary/10 rounded-lg p-2 flex flex-col gap-1">
             <span className="text-xs text-base-content/40 flex items-center justify-center gap-1">
-              <Sparkles className="w-3 h-3" /> Powered by Transformers & FastAPI
+              Created by <a target="blank" href="https://linktr.ee/kaushiktambe95">Kaushik Tambe</a>
+            </span>
+            <span className="text-xs text-base-content/40 flex items-center justify-center gap-1">
+              <Sparkles className="w-3 h-3" /> Powered by PersonaGPT
             </span>
           </div>
         </div>
