@@ -1,169 +1,168 @@
-# MAY – Personal AI Companion
+# 🌿 MAY — Personal AI Companion
 
-**MAY** is a calm, steady, and supportive local AI companion built to reduce conversational friction and provide clarity instead of noise.
-
-She runs entirely on your machine, powered by a **FastAPI backend**, a **React frontend**, and the **personaGPT model (GPT-2 based)**. No cloud dependency. No mystery behavior. What you see is what you get. 🧠✨
+**MAY** is a calm, supportive, and privacy-first AI companion that runs locally on your machine. It combines a lightweight FastAPI backend (model inference) with a modern React + TypeScript frontend and an optional Capacitor mobile wrapper.
 
 ---
 
-## 🌟 Project Overview
+## 🔎 Quick Summary
 
-This project embeds a **persistent personality profile** into a generative language model. Unlike generic chatbots, MAY is deliberately engineered to be:
-
-* **Steady**
-  Low-temperature generation keeps responses predictable and grounded.
-
-* **Concise**
-  Context trimming and penalties prevent rambling and repetition.
-
-* **Supportive**
-  System-level persona injection ensures calm, honest, and helpful replies.
-
-MAY doesn’t try to be clever. She tries to be useful.
+- Backend: FastAPI (Python) serving a GPT-2 based persona model via PyTorch + Hugging Face Transformers.
+- Frontend: React + TypeScript + Vite, styled with Tailwind CSS and DaisyUI.
+- Mobile: Capacitor integration for Android (same web codebase).
+- Local-first: Model weights are downloaded on first run; no cloud inference by default.
 
 ---
 
-## 🛠️ Tech Stack
+## 🧭 Features
 
-### Backend
-
-* **Framework:** FastAPI (Python)
-* **ML Engine:** PyTorch + Hugging Face Transformers
-* **Model:** `af1tang/personaGPT` (GPT-2 Small)
-* **Server:** Uvicorn
-
-### Frontend
-
-* **Framework:** React
-* **Styling:** Tailwind CSS + DaisyUI
-* **Icons:** Lucide React
+- Persistent persona injected into every session (see `backend/may_persona.py`).
+- Context management to stay within GPT-2 token limits (sliding/window trimming).
+- Safe defaults tuned for stability: temperature, repetition penalty, and n-gram blocking.
+- Simple REST API (`/chat`, `/reset`) used by both web and mobile clients.
 
 ---
 
-## 🚀 Installation & Setup
+## 🛠️ Tech Stack (Current)
 
-### 1. Backend Setup (Python)
+- Backend: Python, FastAPI, Uvicorn
+- ML: PyTorch, Hugging Face Transformers (model: `af1tang/personaGPT`)
+- Frontend: React (TSX), TypeScript, Vite, Tailwind CSS, DaisyUI, Lucide icons
+- Client HTTP: Axios (frontend uses `http://localhost:8000` as base URL)
+- Mobile: Capacitor (Android)
 
-**Requirements:** Python 3.8+
+## 📁 Project Structure
 
-Using a virtual environment is strongly recommended.
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd backend
-
-# Install dependencies
-pip install fastapi uvicorn torch transformers
-
-# Run the server
-# First run will download ~500MB model weights
-python main.py
+```
+may-personal-chatbot/
+├─ backend/                # FastAPI server + persona + model loading
+│  ├─ main.py
+│  └─ may_persona.py
+├─ frontend/               # React + TypeScript + Vite app
+│  └─ src/
+├─ mobile/                 # Capacitor wrapper for mobile builds (Android)
+└─ README.md               # <-- this file
 ```
 
-Backend runs at:
-**[http://localhost:8000](http://localhost:8000)**
+## 🔧 Requirements
+
+- Python 3.8+ (recommended 3.10+)
+- Node.js 18+ / npm 8+ (for frontend & mobile)
+- Optional: NVIDIA GPU with CUDA for faster model inference (PyTorch will use CUDA if available)
+- Disk: model weights download ~200–1,000 MB depending on model and caching
 
 ---
 
-### 2. Frontend Setup (React)
+## 🚀 Local Development & Quickstart
 
-Open a new terminal:
+### Web App Deployment
+
+#### 1. Start the Backend
+
+```bash
+# (Recommended) create and activate a venv
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# or Windows CMD
+.\.venv\Scripts\activate.bat
+
+cd backend
+# Install minimal requirements listed; add torch & transformers
+pip install -r requirements.txt
+pip install torch transformers
+
+# Start the backend (or use uvicorn directly)
+python main.py
+# or
+uvicorn main:app --reload --port 8000
+```
+
+Notes:
+
+- The first run will download the model weights from Hugging Face (expect a sizeable download).
+- Backend default address: `http://localhost:8000`.
+
+---
+
+#### 2. Start the Frontend (Web)
 
 ```bash
 cd frontend
-
-# Install dependencies
 npm install
-npm install lucide-react
-
-# Start the dev server
 npm run dev
 ```
 
-Frontend usually runs at:
-**[http://localhost:5173](http://localhost:5173)** or **[http://localhost:3000](http://localhost:3000)**
+- Vite dev server typically runs at `http://localhost:5173` (frontend communicates with backend at `http://localhost:8000` via Axios instance in `src/api.ts`).
 
 ---
 
-## 🧠 How It Works
+### 📱 Native Mobile Deployment (Android)
 
-### Persona Injection
+To build the native Android application:
 
-MAY’s personality is not a one-off prompt. It is **persistently embedded** into every session.
+- Ensure Android Studio is installed.
 
-Each conversation initializes with fixed persona tokens such as:
+- Update the API base URL in frontend/src/api.ts to your machine's local IP address if testing on a physical device.
 
-> *“I am May, a calm, supportive, and intelligent AI companion. I speak concisely, honestly, and with a warm tone…”*
+```bash
+cd mobile
+npm install
+# Sync with Capacitor and open Android Studio
+npx cap sync android
+npx cap open android
+```
 
-These tokens are always preserved to prevent drift.
-
----
-
-### Context Management
-
-GPT-2 has a **1024-token limit**, so the backend implements a **Sliding Window Strategy**:
-
-* **Persona Preservation:** First ~60 tokens are always kept.
-* **Selective Trimming:** When limits are reached, the *middle* of the conversation is dropped.
-* **Recency Bias:** The most recent ~300 tokens are retained.
-
-This avoids crashes while keeping conversations coherent.
+Build & run from Android Studio (use a device or emulator). The mobile app is a thin Capacitor wrapper around the same web code.
 
 ---
 
-### Stability Tuning
+## 🔁 API Endpoints
 
-MAY is tuned for consistency over creativity:
+- GET / — health check
+- POST /chat — body: `{ "text": "Hello", "session_id": "default" }` → returns `{ response, session_id }`
+- POST /reset — body: `{ "session_id": "default" }` → resets session history to persona
 
-* `temperature = 0.6`
-  Prevents hallucinations and chaotic outputs.
+Example curl:
 
-* `repetition_penalty = 1.1`
-  Reduces looping phrases.
-
-* `clean_response()`
-  Post-processing to fix capitalization and punctuation quirks common in small models.
-
-The goal is calm intelligence, not fireworks. 🔧
-
----
-
-## 📂 Project Structure
-
-```text
-├── backend/
-│   ├── main.py            # API, model loading, inference logic
-│   └── requirements.txt   # Python dependencies
-│
-└── frontend/
-    ├── src/
-    │   ├── App.jsx        # Chat UI and interaction logic
-    │   └── index.css      # Tailwind setup
-    └── package.json
+```bash
+curl -X POST "http://localhost:8000/chat" -H "Content-Type: application/json" -d '{"text":"Hello","session_id":"dev"}'
 ```
 
 ---
 
-## ⚠️ Requirements
+## 🧠 Implementation Notes
 
-* **RAM:** Minimum 4GB recommended
-* **GPU (Optional):**
-  NVIDIA GPU with CUDA will be used automatically if available
-  CPU fallback works but is slower
-
-This is local AI. Your hardware matters.
+- Persona is defined in `backend/may_persona.py` and injected at session start.
+- Context trimming: model uses a sliding/trimming strategy to keep tokens under GPT-2 limits (1024 tokens).
+- Generation parameters (tuned for stability): temperature=0.7, repetition_penalty=1.2, no_repeat_ngram_size=3, top_k/top_p sampling.
+- In-memory session storage: `memory_db` is ephemeral (restart clears history). For persistent memory, consider SQLite, Redis, or a file-based store.
 
 ---
 
-## 🔮 Future Improvements
+## ⚠️ Troubleshooting
 
-* **Persistent Memory**
-  Current sessions are stored in-memory (`memory_db`). Restarting the backend wipes history.
-  Planned: SQLite or Redis integration.
+- Slow inference / OOM on CPU: try reducing `max_length` or run with a GPU.
+- Model download fails: check network or Hugging Face access policies.
+- Port conflicts: adjust `uvicorn` port or frontend `VITE_PORT` if needed.
 
-* **Model Upgrade**
-  Moving to larger models (GPT-Neo, LLaMA-2 quantized) would improve reasoning but demands more hardware.
+---
 
-Trade-offs are intentional. Stability comes first.
+## ♻️ Contributing & Roadmap
 
+Contributions welcome — open issues or PRs for:
+
+- Persistent session storage
+- Optional model variants (quantized or smaller for low-resource devices)
+- Improved QA and test coverage
+
+## 📄 License & Credits
+
+Author: Kaushik Tambe
+
+Distributed under the MIT License. See LICENSE for more information.
+
+*Thank you for keeping MAY local, private, and calm.*
+
+## Contact
+
+If you want help running the app or adding features, open an issue or reach out via the repository contact info.
