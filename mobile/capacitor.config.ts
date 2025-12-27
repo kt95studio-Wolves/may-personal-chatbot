@@ -4,22 +4,40 @@ const config: CapacitorConfig = {
   appId: "com.genesis.may",
   appName: "MayGPT",
   webDir: "dist",
+  // Ensure the web assets are bundled before syncing
+  bundledWebRuntime: false,
   plugins: {
     SplashScreen: {
-      launchShowDuration: 2000,
-      backgroundColor: "hsla(276, 100%, 50%, 1)",
+      // Logic: Keep it visible until the app signals it's ready (manual hide)
+      launchAutoHide: false,
+
+      // Fallback: If App.tsx fails to call hide(), hide after 3 seconds
+      launchShowDuration: 3000,
+
+      // Aesthetics
+      launchFadeOutDuration: 500, // Smoother transition than 3000ms
+      backgroundColor: "#422ad5",
+
+      // Android Specifics
+      androidScaleType: "CENTER_CROP",
+      splashFullScreen: false, // Changed to false for better status bar compatibility
+      splashImmersive: false,
+
+      // Loading Indicators (optional, usually better to use a React-based loader)
       showSpinner: false,
+      spinnerColor: "#FFFFFF",
     },
     SystemBars: {
-      // Enables the modern edge-to-edge behavior
+      // Essential for modern "edge-to-edge" Android 15+ looks
       enabled: true,
-      // Automatically injects --safe-area-inset-* variables into your CSS
       insetsHandling: "css",
     },
   },
   android: {
-    // "auto" is recommended for v8 to handle Android 15+ modern enforcement
+    // Allows the app content to flow behind the system navigation/status bars
     adjustMarginsForEdgeToEdge: "auto",
+    // Use the modern splash screen API
+    useLegacySplashScreen: false,
   },
 };
 
